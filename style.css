@@ -1,0 +1,606 @@
+:root {
+  --gold: #ffd54a;
+  --gold-dark: #b8860b;
+  --panel: rgba(26, 12, 46, 0.94);
+  --text: #fff7e0;
+  --muted: #b9a7cf;
+  --win: #4cff9a;
+  --lose: #d6c8ea;
+  --cell: #f7efe0;
+}
+
+* { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  background: #120821;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+}
+
+.hidden { display: none !important; }
+
+/* ---------- hero: the painted scene at its native 3:2 ratio ---------- */
+
+.hero {
+  position: relative;
+  width: 100vw;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+}
+
+.art {
+  position: absolute;
+  inset: 0;
+  background: url("assets/backdrop.jpg") center / 100% 100% no-repeat;
+}
+
+/* Animated overlays. Coordinates are percentages of the painted scene. */
+.fx {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Sun rays behind the peak, pulsing and slowly turning */
+.rays {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  width: 90%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 230, 140, 0.32) 0deg 6deg,
+    rgba(255, 230, 140, 0) 6deg 18deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 0%, transparent 68%);
+          mask: radial-gradient(circle, #000 0%, transparent 68%);
+  mix-blend-mode: screen;
+  animation: rays-pulse 5s ease-in-out infinite, rays-spin 120s linear infinite;
+}
+
+@keyframes rays-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
+
+@keyframes rays-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* Drifting clouds around the mountain */
+.cloud {
+  position: absolute;
+  left: -30%;
+  width: 42%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 246, 220, 0.55), rgba(255, 246, 220, 0) 70%);
+  filter: blur(6px);
+  mix-blend-mode: screen;
+  animation: cloud-drift 46s linear infinite;
+}
+
+.c1 { top: 16%; animation-duration: 52s; }
+.c2 { top: 28%; animation-duration: 64s; animation-delay: -20s; }
+.c3 { top: 5%; animation-duration: 40s; animation-delay: -10s; }
+
+@keyframes cloud-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(400%); }
+}
+
+/* Lightning flickers at the top corners */
+.bolt {
+  position: absolute;
+  top: 0;
+  height: 42%;
+  opacity: 0;
+  background: radial-gradient(ellipse at top, rgba(190, 225, 255, 0.95), rgba(190, 225, 255, 0) 70%);
+  filter: blur(7px);
+  mix-blend-mode: screen;
+  animation: bolt-flicker 6s linear infinite;
+}
+
+.bolt-l { left: 0; width: 9%; }
+.bolt-r { left: 86%; width: 7%; height: 30%; animation-delay: -2.3s; }
+
+@keyframes bolt-flicker {
+  0%, 8% { opacity: 0; }
+  9% { opacity: 1; }
+  10% { opacity: 0.2; }
+  12%, 45% { opacity: 0; }
+  46% { opacity: 0.9; }
+  48% { opacity: 0.1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Energy glow at Zeus's raised fist and Athena's spear tip */
+.energy {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(3px);
+  mix-blend-mode: screen;
+  animation: energy-pulse 1.6s ease-in-out infinite;
+}
+
+.e-zeus {
+  left: 4.5%;
+  top: 6.5%;
+  width: 5%;
+  background: radial-gradient(circle, rgba(150, 210, 255, 0.95), rgba(150, 210, 255, 0) 70%);
+}
+
+.e-athena {
+  left: 77%;
+  top: 4%;
+  width: 4%;
+  background: radial-gradient(circle, rgba(255, 230, 150, 0.95), rgba(255, 230, 150, 0) 70%);
+  animation-delay: -0.8s;
+}
+
+@keyframes energy-pulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.5; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+/* Light sheen running over the robes (simulated cloth movement) */
+.shimmer {
+  position: absolute;
+  overflow: hidden;
+  mix-blend-mode: soft-light;
+}
+
+.shimmer span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 35%, rgba(255, 255, 235, 0.55) 50%, transparent 65%);
+  animation: sheen 6s ease-in-out infinite;
+}
+
+.s-zeus { left: 2%; top: 30%; width: 24%; height: 56%; }
+.s-athena { left: 78%; top: 30%; width: 20%; height: 60%; }
+.s-athena span { animation-delay: -3s; }
+
+@keyframes sheen {
+  0%, 30% { transform: translateX(-100%); }
+  70%, 100% { transform: translateX(100%); }
+}
+
+/* Glow sweep across the logo */
+.logo-sweep {
+  position: absolute;
+  left: 34%;
+  top: 8%;
+  width: 32%;
+  height: 20%;
+  overflow: hidden;
+  border-radius: 6%;
+}
+
+.sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.6) 50%, transparent 60%);
+  mix-blend-mode: overlay;
+  transform: translateX(-100%);
+  animation: logo-sweep 4.5s ease-in-out infinite;
+}
+
+@keyframes logo-sweep {
+  0%, 55% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Coin sparkles in the bottom corners */
+.sparkles { position: absolute; inset: 0; }
+
+.spark {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff, #ffd54a 40%, rgba(255, 213, 74, 0) 70%);
+  opacity: 0;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.4); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+/* ---------- board (sits over the painted reels) ---------- */
+
+.board-wrap {
+  position: absolute;
+  left: 26%;
+  top: 31%;
+  width: 48%;
+  height: 42%;
+  z-index: 2;
+  padding: 1.2%;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #2a1046, #140626);
+  box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 0.8%;
+  height: 100%;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: linear-gradient(180deg, #fff, var(--cell));
+  border-radius: 10px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.cell .icon {
+  font-size: clamp(1.1rem, 3.4vw, 2.1rem);
+  line-height: 1;
+  user-select: none;
+}
+
+.cell.scatter {
+  background: linear-gradient(180deg, #fff6c2, #ffd54a);
+  box-shadow: 0 0 12px rgba(255, 213, 74, 0.8);
+}
+
+.cell.hit {
+  animation: pop 0.6s ease;
+  box-shadow: 0 0 0 3px var(--win), 0 0 14px var(--win);
+}
+
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+.orb {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 26px;
+  padding: 1px 5px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #2a1046;
+  text-align: center;
+  background: radial-gradient(circle at 30% 30%, #fff, #ff9ad5 60%, #d63aa6);
+  border-radius: 999px;
+  box-shadow: 0 0 8px rgba(255, 120, 200, 0.8);
+}
+
+.fs-banner {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 14px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #2a1046;
+  background: linear-gradient(180deg, #fff3b0, var(--gold));
+  border-radius: 999px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* ---------- HUD (sits over the painted control bar) ---------- */
+
+.hud {
+  position: absolute;
+  left: 22%;
+  top: 76%;
+  width: 56%;
+  height: 14%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.bet-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hud-status {
+  text-align: center;
+}
+
+.message {
+  min-height: 1.4em;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--lose);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.message.win { color: var(--win); }
+.message.lose { color: var(--lose); }
+
+.stat-row {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.stat-row .value { font-size: 0.9rem; }
+.sep { margin: 0 6px; opacity: 0.5; }
+
+/* ---------- balance (top-left of the scene) ---------- */
+
+.balance-box {
+  position: absolute;
+  left: 2%;
+  top: 2%;
+  z-index: 3;
+  padding: 6px 14px;
+  background: rgba(18, 8, 33, 0.85);
+  border: 1px solid var(--gold-dark);
+  border-radius: 12px;
+}
+
+.label {
+  display: block;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.value {
+  font-weight: 700;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-box .value { font-size: 1.3rem; }
+
+.muted { color: var(--muted); font-weight: 400; }
+
+.bet-display {
+  min-width: 110px;
+  text-align: center;
+}
+
+.bet-display .value { font-size: 1.4rem; }
+
+.round-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: none;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #2a1046;
+  cursor: pointer;
+  background: linear-gradient(180deg, #fff3b0, var(--gold));
+  box-shadow: 0 4px 0 var(--gold-dark);
+}
+
+.btn {
+  border: none;
+  cursor: pointer;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  border-radius: 999px;
+  transition: transform 0.08s ease, filter 0.2s ease;
+}
+
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:hover:not(:disabled) { filter: brightness(1.08); }
+
+.btn.primary {
+  width: 180px;
+  height: 58px;
+  font-size: 1.3rem;
+  color: #fff;
+  background: linear-gradient(180deg, #ff6b6b, #d7263d);
+  box-shadow: 0 6px 0 #8c1426;
+}
+
+.btn.secondary {
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  color: #2a1046;
+  background: linear-gradient(180deg, #fff3b0, var(--gold));
+  box-shadow: 0 4px 0 var(--gold-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.btn.small {
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  color: #2a1046;
+  background: linear-gradient(180deg, #fff3b0, var(--gold));
+}
+
+/* ---------- panels below the scene ---------- */
+
+.below {
+  max-width: 680px;
+  margin: 24px auto 40px;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid rgba(255, 213, 74, 0.25);
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.option select {
+  margin-left: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--gold-dark);
+  background: #120821;
+  color: var(--text);
+}
+
+.auto-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.wallet h2 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.wallet h2 .muted {
+  font-size: 0.75rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.wallet-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wallet-row .label { width: 70px; margin: 0; }
+
+.chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--gold-dark);
+  background: linear-gradient(180deg, #fff3b0, var(--gold));
+  color: #2a1046;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip.ghost {
+  background: transparent;
+  color: var(--gold);
+}
+
+.chip:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.history {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  font-size: 0.82rem;
+}
+
+.history li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 2px;
+  border-bottom: 1px solid rgba(255, 213, 74, 0.12);
+}
+
+.history .plus { color: var(--win); }
+.history .minus { color: #ff8a9a; }
+
+.paytable summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.paytable table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+  font-size: 0.88rem;
+}
+
+.paytable th,
+.paytable td {
+  padding: 6px 4px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 213, 74, 0.15);
+}
+
+.paytable th { color: var(--muted); font-weight: 600; }
+
+.paytable .rules {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Respect users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .fx *,
+  .fx {
+    animation: none !important;
+  }
+}
